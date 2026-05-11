@@ -1,0 +1,85 @@
+# API测试集合
+# 可以导入到 Postman、ApiFox 或其他API测试工具中使用
+
+## 1. 初始化上传任务
+POST http://localhost:8080/api/file/init
+Content-Type: application/json
+
+{
+  "fileId": "test_file_{{timestamp}}"
+}
+
+###
+
+## 2. 查询已上传的分片
+GET http://localhost:8080/api/file/chunks/test_file_001
+
+###
+
+## 3. 合并文件分片
+POST http://localhost:8080/api/file/merge
+Content-Type: application/json
+
+{
+  "fileId": "test_file_001",
+  "fileName": "test.zip",
+  "totalChunks": 10,
+  "fileMd5": "d41d8cd98f00b204e9800998ecf8427e"
+}
+
+###
+
+## 4. 获取文件信息
+GET http://localhost:8080/api/file/info/test_file_001/test.zip
+
+###
+
+## 5. 下载文件（完整下载）
+GET http://localhost:8080/api/file/download/test_file_001/test.zip
+
+###
+
+## 6. 下载文件（断点续传 - 下载前1MB）
+GET http://localhost:8080/api/file/download/test_file_001/test.zip
+Range: bytes=0-1048575
+
+###
+
+## 7. 下载文件（断点续传 - 从1MB到结尾）
+GET http://localhost:8080/api/file/download/test_file_001/test.zip
+Range: bytes=1048576-
+
+###
+
+## 注意：上传分片接口需要使用 multipart/form-data 格式
+## 以下是伪代码示例，实际测试请使用表单上传
+
+# POST http://localhost:8080/api/file/upload/chunk
+# Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+# 
+# ------WebKitFormBoundary7MA4YWxkTrZu0gW
+# Content-Disposition: form-data; name="file"; filename="chunk_0.dat"
+# Content-Type: application/octet-stream
+# 
+# (binary content)
+# ------WebKitFormBoundary7MA4YWxkTrZu0gW
+# Content-Disposition: form-data; name="fileId"
+# 
+# test_file_001
+# ------WebKitFormBoundary7MA4YWxkTrZu0gW
+# Content-Disposition: form-data; name="fileName"
+# 
+# test.zip
+# ------WebKitFormBoundary7MA4YWxkTrZu0gW
+# Content-Disposition: form-data; name="chunkIndex"
+# 
+# 0
+# ------WebKitFormBoundary7MA4YWxkTrZu0gW
+# Content-Disposition: form-data; name="totalChunks"
+# 
+# 10
+# ------WebKitFormBoundary7MA4YWxkTrZu0gW
+# Content-Disposition: form-data; name="chunkMd5"
+# 
+# d41d8cd98f00b204e9800998ecf8427e
+# ------WebKitFormBoundary7MA4YWxkTrZu0gW--

@@ -1,0 +1,15 @@
+server:
+  port: 8080
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+file:
+  upload:
+    path: ./file
+    chunk-path: ./file/chunks
+    merged-path: ./file/merged
+    chunk-size: 5242880  # 5MB
